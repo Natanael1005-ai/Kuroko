@@ -1,0 +1,22 @@
+include("conexao.php");
+session_start();
+
+$email = $_POST['email'];
+$senha = $_POST['senha'];
+
+$sql = $conexao->prepare("SELECT * FROM usuarios WHERE email = ?");
+$sql->bind_param("s", $email);
+$sql->execute();
+$resultado = $sql->get_result();
+
+if ($resultado->num_rows > 0) {
+    $usuario = $resultado->fetch_assoc();
+    if (password_verify($senha, $usuario['senha'])) {
+        $_SESSION['usuario'] = $usuario['nome'];
+        echo "<script>alert('Bem-vindo, {$usuario['nome']}!'); window.location.href='index2.html';</script>";
+    } else {
+        echo "<script>alert('Senha incorreta!'); window.location.href='index.php';</script>";
+    }
+} else {
+    echo "<script>alert('Usuário não encontrado!'); window.location.href='index.php';</script>";
+}
